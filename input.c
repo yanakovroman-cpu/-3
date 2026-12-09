@@ -48,10 +48,6 @@ int input_stack(stack **st) {
     return 0;
 }
 
-static stack *reverse_stack(stack *st){
-    
-}
-
 
 int w_and_i_stack(stack **st) {
     if (input_stack(st) == -1) {

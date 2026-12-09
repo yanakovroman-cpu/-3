@@ -9,6 +9,8 @@ typedef struct stack{
 
 int push(stack **st, int value);
 void pop(stack **st, int *value);
+void clean(stack *st);
+int view_stack(stack **st);
 
 
 #endif
