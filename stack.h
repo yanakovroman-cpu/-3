@@ -2,12 +2,13 @@
 #define STACK_H
 
 typedef struct stack{
-    int *this;
+    int this;
     struct stack *prev;
 } stack;
 
-void push(struct stack **bot, int *top);
-void pop(stack **bot, int *top);
+
+void push(stack **st, int value);
+void pop(stack **st, int *value);
 
 
 #endif

@@ -1,17 +1,16 @@
 #include "stack.h"
 #include <stdlib.h>
 
-void push(stack **bot, int *top) {
+void push(stack **st, int value) {
     stack *new = malloc(sizeof *new);
-    new -> this = top;
-    new -> prev = *bot;
-    *bot = new;
+    new -> this = value;
+    new -> prev = *st;
+    *st = new;
 }
 
-void pop(stack **bot, int *top) {
-    stack *old = *bot;
-    *top = *old -> this;
-    *bot = old -> prev;
+void pop(stack **st, int *value) {
+    stack *old = *st;
+    *value = old -> this;
+    *st = old -> prev;
     free(old);
 }
-
