@@ -7,7 +7,7 @@ typedef struct stack{
 } stack;
 
 
-void push(stack **st, int value);
+int push(stack **st, int value);
 void pop(stack **st, int *value);
 
 
