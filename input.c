@@ -2,9 +2,10 @@
 #include "stack.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 
 int input_stack(stack **st) {
-    int inp, new = 0, f = 0, f_m = 0, f_f = 0;
+    int inp, new = 0, f = 0, f_m = 0, f_f = 0, value = 0;
     stack *quick = NULL;
     while ((inp = getchar()) != '\n') {
         if (!f_f) {
@@ -44,37 +45,53 @@ int input_stack(stack **st) {
             return -1;
         }
     }
-    *st = quick;
+    while (quick != NULL) {
+        pop(&quick, &value);
+        if (push(st, value) == -1) {
+            return -1;
+        }
+    }
+    return 0;
+}
+
+int generation_stack(stack **st, int n) {
+    srand(time(NULL));
+
+    if (*st != NULL) {
+        return 1;
+    }
+
+    for (int i = 0; i < n; i++) {
+        if (push(st, (-5000 + rand() % 10000)) == -1) {
+            return -1;
+        }
+    }
+    
     return 0;
 }
 
 
-int w_and_i_stack(stack **st) {
-    if (input_stack(st) == -1) {
-        return -1;
-    }
-
-    FILE *file = fopen("last_stack.txt", "w");
+int write_stack(stack **st, char name[], char type[]) {
+    FILE *file = fopen(name, type);
     if (file == NULL) {
         return -1;
     }
 
     stack *reversed = NULL;
-    int value = 0;
+    int value = 0, f = 0;
 
     while(*st != NULL) {
         pop(st, &value);
+        if (f == 0 && fprintf(file, "%d%s", value, st != NULL ? " " : "\n") < 0) { f = -1;}
         if (push(&reversed, value) == -1) {
             return -1;
         }
     }
 
-    int f = 0;
+    fprintf(file, "\n");
+
     while (reversed != NULL) {
         pop(&reversed, &value);
-
-        if (f == 0 && fprintf(file, "%d%s", value, reversed != NULL ? " " : "\n") < 0) { f = -1;}
-
         if (push(st, value) == -1) {
             return -1;
         }
@@ -85,4 +102,3 @@ int w_and_i_stack(stack **st) {
     }
     return f;
 }
-
