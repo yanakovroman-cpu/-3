@@ -5,9 +5,13 @@
 #include <time.h>
 #include <limits.h>
 
-int input_stack(ELEM **stack) {
-    int ascii_value, temp_value1 = 0, mark_of_written = 0, mark_of_minus = 0, mark_of_error = STATUS_OK, temp_value2 = 0, status = STATUS_OK;
+int input_stack(ELEM **stack, int *length) {
+    int ascii_value, temp_value1 = 0, temp_value2 = 0;
+    int mark_of_written = 0, mark_of_minus = 0;
+    int mark_of_error = STATUS_OK, status = STATUS_OK;
     ELEM *temp_stack = NULL, *next_stack;
+
+    *length = 0;
     while ((ascii_value = getchar()) != '\n') {
         if (mark_of_error == STATUS_OK) {
             if (ascii_value >= '0' && ascii_value <= '9') {
@@ -59,8 +63,19 @@ int input_stack(ELEM **stack) {
         }
         temp_stack = next_stack;
     }
+    if (temp_stack == NULL) {
+        return STATUS_INVALID_INPUT;
+    }
     while (temp_stack != NULL) {
         pop(&temp_stack, &temp_value2);
+        // Считаем цифры, знак и один пробел между соседними числами.
+        *length += snprintf(NULL, 0, "%d", temp_value2) + (temp_stack != NULL);
+        if (*length > MAX_ROW_LENGTH) {
+            clean(temp_stack);
+            clean(*stack);
+            *stack = NULL;
+            return STATUS_INVALID_INPUT;
+        }
         next_stack = push(*stack, temp_value2, &status);
         if (status == STATUS_MEMORY_ERROR) {
             clean(temp_stack);
@@ -71,10 +86,11 @@ int input_stack(ELEM **stack) {
     return STATUS_OK;
 }
 
-int generation_stack(ELEM **stack, int len) {
-    srand(time(NULL));
-    int status = STATUS_OK;
+int generation_stack(ELEM **stack, int len, int *length) {
+    int i, value, status = STATUS_OK;
     ELEM *next = NULL;
+
+    srand(time(NULL));
 
     if (len < 1) {
         return STATUS_INVALID_INPUT;
@@ -84,8 +100,18 @@ int generation_stack(ELEM **stack, int len) {
         return STATUS_STACK_NOT_EMPTY;
     }
 
-    for (int i = 0; i < len; i++) {
-        next = push(*stack, (-5000 + rand() % 10000), &status);
+    if (length != NULL) {
+        *length = 0;
+    }
+    for (i = 0; i < len; i++) {
+        value = -5000 + rand() % 10000;
+        if (length != NULL) {
+            *length += snprintf(NULL, 0, "%d", value) + (i > 0);
+            if (*length > MAX_ROW_LENGTH) {
+                return STATUS_INVALID_INPUT;
+            }
+        }
+        next = push(*stack, value, &status);
         if (status == STATUS_MEMORY_ERROR) {
             return STATUS_MEMORY_ERROR;
         }
@@ -95,14 +121,19 @@ int generation_stack(ELEM **stack, int len) {
 }
 
 
-int write_stack(ELEM **stack, char name[], char type[]) {
+int write_stack(ELEM **stack, char name[], char type[], int length) {
+    ELEM *reversed_stack = NULL, *next_stack;
+    int temp_value2 = 0, mark_of_written = STATUS_OK, status = STATUS_OK;
     FILE *file = fopen(name, type);
+
     if (file == NULL) {
         return STATUS_FILE_ERROR;
     }
 
-    ELEM *reversed_stack = NULL, *next_stack;
-    int temp_value2 = 0, mark_of_written = STATUS_OK, status = STATUS_OK;
+    if (type[0] == 'w' && fprintf(file, "%d\n", length) < 0) {
+        fclose(file);
+        return STATUS_FILE_ERROR;
+    }
 
     while(*stack != NULL) {
         pop(stack, &temp_value2);

@@ -4,11 +4,13 @@
 
 
 int merge_sort(ELEM **stack) {
+    ELEM *temp_stack_a = NULL, *temp_stack_b = NULL, *reversed = NULL, *next_stack;
+    int value = 0, value_a = 0, value_b = 0, status = STATUS_OK;
+
     if (*stack == NULL) {
         return STATUS_OK;
     }
 
-    int value = 0, status = STATUS_OK;
     pop(stack, &value);
 
     if (*stack == NULL) {
@@ -16,7 +18,6 @@ int merge_sort(ELEM **stack) {
         return status;
     }
 
-    ELEM *temp_stack_a = NULL, *temp_stack_b = NULL, *reversed = NULL, *next_stack;
     temp_stack_a = push(temp_stack_a, value, &status);
 
     while (status == STATUS_OK && *stack != NULL) {
@@ -42,8 +43,6 @@ int merge_sort(ELEM **stack) {
         if (temp_stack_a == NULL) { pop(&temp_stack_b, &value); }
         else if (temp_stack_b == NULL) { pop(&temp_stack_a, &value); }
         else {
-            int value_a = 0, value_b = 0;
-
             pop(&temp_stack_a, &value_a);
             pop(&temp_stack_b, &value_b);
 

@@ -6,6 +6,7 @@
 #define STATUS_FILE_ERROR (-2)
 #define STATUS_INVALID_INPUT (-3)
 #define STATUS_STACK_NOT_EMPTY (-4)
+#define STATUS_TIMER_ERROR (-5)
 
 typedef struct ELEM{
     int value;
@@ -16,7 +17,6 @@ typedef struct ELEM{
 ELEM *push(ELEM *stack, int value, int *status);
 void pop(ELEM **stack, int *value);
 void clean(ELEM *stack);
-int view_stack(ELEM **stack);
 
 
 #endif
