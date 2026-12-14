@@ -2,40 +2,47 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-int push(stack **st, int value) {
-    stack *new = (stack *) malloc(sizeof *new);
+ELEM *push(ELEM *stack, int value, int *status) {
+    ELEM *new = (ELEM *) malloc(sizeof *new);
     if (new == NULL) {
-        return -1;
+        *status = STATUS_MEMORY_ERROR;
+        return NULL;
     }
-    new -> this = value;
-    new -> prev = *st;
-    *st = new;
-    return 0;
+    new -> value = value;
+    new -> next = stack;
+    stack = new;
+    *status = STATUS_OK;
+    return stack;
 }
 
-void pop(stack **st, int *value) {
-    stack *old = *st;
-    *value = old -> this;
-    *st = old -> prev;
+void pop(ELEM **stack, int *value) {
+    ELEM *old = *stack;
+    *value = old -> value;
+    *stack = old -> next;
     free(old);
 }
 
-void clean(stack *st) {
+void clean(ELEM *stack) {
     int trash = 0;
-    while (st != NULL) { pop(&st, &trash); }
+    while (stack != NULL) { pop(&stack, &trash); }
 }
 
 
-int view_stack(stack **st) {
-    stack *temp = NULL;
-    int value = 0;
-    while (*st != NULL) {
-        pop(st, &value);
+int view_stack(ELEM **stack) {
+    ELEM *temp = NULL, *next;
+    int value = 0, status = STATUS_OK;
+    while (*stack != NULL) {
+        pop(stack, &value);
         printf("%d ", value);
-        if (push(&temp, value) == -1) { clean(temp); return -1;}
+        next = push(temp, value, &status);
+        if (status == STATUS_MEMORY_ERROR) { clean(temp); return STATUS_MEMORY_ERROR;}
+        temp = next;
     }
     while (temp != NULL) {
         pop(&temp, &value);
-        if (push(st, value) == -1) { clean(temp); return -1;}
+        next = push(*stack, value, &status);
+        if (status == STATUS_MEMORY_ERROR) { clean(temp); return STATUS_MEMORY_ERROR;}
+        *stack = next;
     }
+    return STATUS_OK;
 }

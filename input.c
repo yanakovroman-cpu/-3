@@ -3,102 +3,136 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+#include <limits.h>
 
-int input_stack(stack **st) {
-    int inp, new = 0, f = 0, f_m = 0, f_f = 0, value = 0;
-    stack *quick = NULL;
-    while ((inp = getchar()) != '\n') {
-        if (!f_f) {
-            if (inp >= '0' && inp <= '9') {
-                new = new * 10 + (inp - '0');
-                f = 1;
+int input_stack(ELEM **stack) {
+    int ascii_value, temp_value1 = 0, mark_of_written = 0, mark_of_minus = 0, mark_of_error = STATUS_OK, temp_value2 = 0, status = STATUS_OK;
+    ELEM *temp_stack = NULL, *next_stack;
+    while ((ascii_value = getchar()) != '\n') {
+        if (mark_of_error == STATUS_OK) {
+            if (ascii_value >= '0' && ascii_value <= '9') {
+                if (((INT_MAX - (ascii_value - '0')) / 10) < temp_value1) {
+                    mark_of_error = STATUS_INVALID_INPUT;
+                    continue;
+                }
+                temp_value1 = temp_value1 * 10 + (ascii_value - '0');
+                mark_of_written = 1;
             }
-            else if (inp == ' ' || inp == '\t') {
-                if (f == 1) {
-                    if (f_m == 1) {
-                        new = -1 * new;
+            else if (ascii_value == ' ' || ascii_value == '\t') {
+                if (mark_of_minus == 1 && mark_of_written == 0) {
+                    mark_of_error = STATUS_INVALID_INPUT;
+                    continue;
+                }
+                if (mark_of_written == 1) {
+                    if (mark_of_minus == 1) {
+                        temp_value1 = -1 * temp_value1;
                     }
-                    if (push(&quick, new) == -1) {
-                        f_f = 1;
+                    next_stack = push(temp_stack, temp_value1, &status);
+                    if (status == STATUS_MEMORY_ERROR) {
+                        mark_of_error = STATUS_MEMORY_ERROR;
+                    } else {
+                        temp_stack = next_stack;
                     }
-                    f = 0;
-                    f_m = 0;
-                    new = 0;
+                    mark_of_written = 0;
+                    mark_of_minus = 0;
+                    temp_value1 = 0;
                 }
                 continue;
             }
-            else if (inp == '-' && f == 0 && f_m == 0) {
-                f_m = 1;
+            else if (ascii_value == '-' && mark_of_written == 0 && mark_of_minus == 0) {
+                mark_of_minus = 1;
             }
             else {
-                f_f = 1;
+                mark_of_error = STATUS_INVALID_INPUT;
             }
         }
     }
-    if (f_f == 1 || (f_m == 1 && f == 0)) {
-        int trash = 0;
-        while (quick != NULL) { pop(&quick, &trash); }
-        return -1;
+    if (mark_of_error != STATUS_OK || (mark_of_minus == 1 && mark_of_written == 0)) {
+        clean(temp_stack);
+        return mark_of_error != STATUS_OK ? mark_of_error : STATUS_INVALID_INPUT;
     }
-    if (f == 1) {
-        if (push(&quick, f_m ? -1 * new : new) == -1) {
-            return -1;
+    if (mark_of_written == 1) {
+        next_stack = push(temp_stack, mark_of_minus ? -1 * temp_value1 : temp_value1, &status);
+        if (status == STATUS_MEMORY_ERROR) {
+            clean(temp_stack);
+            return STATUS_MEMORY_ERROR;
         }
+        temp_stack = next_stack;
     }
-    while (quick != NULL) {
-        pop(&quick, &value);
-        if (push(st, value) == -1) {
-            return -1;
+    while (temp_stack != NULL) {
+        pop(&temp_stack, &temp_value2);
+        next_stack = push(*stack, temp_value2, &status);
+        if (status == STATUS_MEMORY_ERROR) {
+            clean(temp_stack);
+            return STATUS_MEMORY_ERROR;
         }
+        *stack = next_stack;
     }
-    return 0;
+    return STATUS_OK;
 }
 
-int generation_stack(stack **st, int n) {
+int generation_stack(ELEM **stack, int len) {
     srand(time(NULL));
+    int status = STATUS_OK;
+    ELEM *next = NULL;
 
-    if (*st != NULL) {
-        return 1;
+    if (len < 1) {
+        return STATUS_INVALID_INPUT;
     }
 
-    for (int i = 0; i < n; i++) {
-        if (push(st, (-5000 + rand() % 10000)) == -1) {
-            return -1;
+    if (*stack != NULL) {
+        return STATUS_STACK_NOT_EMPTY;
+    }
+
+    for (int i = 0; i < len; i++) {
+        next = push(*stack, (-5000 + rand() % 10000), &status);
+        if (status == STATUS_MEMORY_ERROR) {
+            return STATUS_MEMORY_ERROR;
         }
+        *stack = next;
     }
-    
-    return 0;
+    return STATUS_OK;
 }
 
 
-int write_stack(stack **st, char name[], char type[]) {
+int write_stack(ELEM **stack, char name[], char type[]) {
     FILE *file = fopen(name, type);
     if (file == NULL) {
-        return -1;
+        return STATUS_FILE_ERROR;
     }
 
-    stack *reversed = NULL;
-    int value = 0, f = 0;
+    ELEM *reversed_stack = NULL, *next_stack;
+    int temp_value2 = 0, mark_of_written = STATUS_OK, status = STATUS_OK;
 
-    while(*st != NULL) {
-        pop(st, &value);
-        if (f == 0 && fprintf(file, "%d%s", value, st != NULL ? " " : "\n") < 0) { f = -1;}
-        if (push(&reversed, value) == -1) {
-            return -1;
+    while(*stack != NULL) {
+        pop(stack, &temp_value2);
+        if (mark_of_written == STATUS_OK && fprintf(file, "%d%s", temp_value2, *stack != NULL ? " " : "") < 0) { mark_of_written = STATUS_FILE_ERROR;}
+        next_stack = push(reversed_stack, temp_value2, &status);
+        if (status == STATUS_MEMORY_ERROR) {
+            clean(reversed_stack);
+            fclose(file);
+            return STATUS_MEMORY_ERROR;
         }
+        reversed_stack = next_stack;
     }
 
-    fprintf(file, "\n");
+    if (fprintf(file, "\n") < 0) {
+        mark_of_written = STATUS_FILE_ERROR;
+    }
 
-    while (reversed != NULL) {
-        pop(&reversed, &value);
-        if (push(st, value) == -1) {
-            return -1;
+    while (reversed_stack != NULL) {
+        pop(&reversed_stack, &temp_value2);
+        next_stack = push(*stack, temp_value2, &status);
+        if (status == STATUS_MEMORY_ERROR) {
+            clean(reversed_stack);
+            fclose(file);
+            return STATUS_MEMORY_ERROR;
         }
+        *stack = next_stack;
     }
 
     if (fclose(file) == EOF) {
-        f = -1;
+        mark_of_written = STATUS_FILE_ERROR;
     }
-    return f;
+    return mark_of_written;
 }

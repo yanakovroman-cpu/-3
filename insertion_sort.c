@@ -2,33 +2,43 @@
 #include <stdio.h>
 
 
-int insertion_sort(stack **st) {
-    stack *temp1 = NULL, *temp2 = NULL;
-    int value1 = 0, value2 = 0;
-    while (*st != NULL) {
-        pop(st, &value2);
-        while (temp1 != NULL) {
-            pop(&temp1, &value1);
+int insertion_sort(ELEM **stack) {
+    ELEM *sorted = NULL, *next;
+    int value, top, status = STATUS_OK;
 
-            if (value1 <= value2) {
-                if (push(&temp1, value1) == -1) { clean(temp1); clean(temp2); return -1;}
+    while (*stack != NULL && status == STATUS_OK) {
+        pop(stack, &value);
+
+        while (sorted != NULL && status == STATUS_OK) {
+            pop(&sorted, &top);
+
+            if (top >= value) {
+                next = push(sorted, top, &status);
+                if (status == STATUS_OK) {
+                    sorted = next;
+                }
                 break;
             }
 
-            if (push(&temp2, value1) == -1) { clean(temp1); clean(temp2); return -1;}
+            next = push(*stack, top, &status);
+            if (status == STATUS_OK) {
+                *stack = next;
+            }
         }
 
-        if (push(&temp1, value2) == -1) { clean(temp1); clean(temp2); return -1;}
-
-        while (temp2 != NULL) {
-            pop(&temp2, &value1);
-            if (push(&temp1, value1) == -1) { clean(temp1); clean(temp2); return -1;}
+        if (status == STATUS_OK) {
+            next = push(sorted, value, &status);
+            if (status == STATUS_OK) {
+                sorted = next;
+            }
         }
     }
 
-    while (temp1 != NULL) {
-        pop(&temp1, &value2);
-        if (push(st, value2) == -1) { clean(temp1); clean(temp2); return -1;}
+    if (status == STATUS_OK) {
+        *stack = sorted;
+    } else {
+        clean(sorted);
     }
-    return 0;
+
+    return status;
 }

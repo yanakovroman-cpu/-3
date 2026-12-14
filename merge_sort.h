@@ -2,6 +2,6 @@
 #define MERGE_H
 #include "stack.h"
 
-int merge_sort(stack **st);
+int merge_sort(ELEM **stack);
 
 #endif 

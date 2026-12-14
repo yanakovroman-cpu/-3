@@ -1,16 +1,22 @@
 #ifndef STACK_H
 #define STACK_H
 
-typedef struct stack{
-    int this;
-    struct stack *prev;
-} stack;
+#define STATUS_OK 0
+#define STATUS_MEMORY_ERROR (-1)
+#define STATUS_FILE_ERROR (-2)
+#define STATUS_INVALID_INPUT (-3)
+#define STATUS_STACK_NOT_EMPTY (-4)
+
+typedef struct ELEM{
+    int value;
+    struct ELEM *next;
+} ELEM;
 
 
-int push(stack **st, int value);
-void pop(stack **st, int *value);
-void clean(stack *st);
-int view_stack(stack **st);
+ELEM *push(ELEM *stack, int value, int *status);
+void pop(ELEM **stack, int *value);
+void clean(ELEM *stack);
+int view_stack(ELEM **stack);
 
 
 #endif

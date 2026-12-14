@@ -3,6 +3,6 @@
 
 #include "stack.h"
 
-int insertion_sort(stack **st);
+int insertion_sort(ELEM **stack);
 
 #endif
